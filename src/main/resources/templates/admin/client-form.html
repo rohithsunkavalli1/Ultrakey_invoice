@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Client details | Ultrakey Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="breadcrumb">Workspace / Clients / Details</div>
+            </header>
+
+            <div class="page-content">
+                <section class="page-heading">
+                    <div>
+                        <div class="eyebrow">CLIENT MANAGEMENT</div>
+                        <h1 th:text="${editing} ? 'Edit client' : 'Add a client'"></h1>
+                        <p>Manage business information and contact details.</p>
+                    </div>
+                    <a class="btn-secondary" th:href="@{/admin/clients}">Back to clients</a>
+                </section>
+
+                <form method="post" th:object="${client}"
+                    th:action="${editing} ? @{/admin/clients/{id}/edit(id=${clientId})} : @{/admin/clients/new}">
+
+                    <div class="notice error-notice" th:if="${error}" th:text="${error}"></div>
+
+                    <div class="notice error-notice" th:if="${#fields.hasAnyErrors()}">
+                        <div th:each="err : ${#fields.allErrors()}" th:text="${err}"></div>
+                    </div>
+
+                    <section class="panel form-section">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Business information</h3>
+                                <p>Details used in quotations and invoices.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>Business / Client name *</label>
+                                <input th:field="*{businessName}" maxlength="200" required>
+                            </div>
+
+                            <div class="field">
+                                <label>Email address *</label>
+                                <input type="email" th:field="*{email}" maxlength="255" required>
+                            </div>
+
+                            <div class="field">
+                                <label>First name</label>
+                                <input th:field="*{firstName}" maxlength="100">
+                            </div>
+
+                            <div class="field">
+                                <label>Last name</label>
+                                <input th:field="*{lastName}" maxlength="100">
+                            </div>
+
+                            <div class="field">
+                                <label>Phone number</label>
+                                <input th:field="*{phone}" maxlength="30">
+                            </div>
+
+                            <div class="field">
+                                <label>GSTIN</label>
+                                <input th:field="*{gstin}" maxlength="15">
+                            </div>
+
+                            <div class="field full-width">
+                                <label>Website</label>
+                                <input th:field="*{website}" maxlength="255" placeholder="https://example.com">
+                            </div>
+
+                            <div class="field full-width">
+                                <label>Billing address</label>
+                                <textarea th:field="*{address}" rows="3"></textarea>
+                            </div>
+
+                            <div class="field full-width">
+                                <label>Additional information</label>
+                                <textarea th:field="*{notes}" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel form-section">
+    <div class="panel-header">
+        <div>
+            <h3>Billing preferences</h3>
+            <p>Optional overrides for future documents.</p>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label>Payment deadline (days)</label>
+            <input type="number" min="0" max="3650"
+                   step="1" th:field="*{paymentDueDays}"
+                   placeholder="Use business default">
+            <small class="field-hint">
+                Leave blank to inherit business settings.
+            </small>
+        </div>
+
+        <div class="field">
+            <label>Quotation validity (days)</label>
+            <input type="number" min="0" max="3650"
+                   step="1" th:field="*{quotationValidDays}"
+                   placeholder="Use business default">
+            <small class="field-hint">
+                Leave blank to inherit business settings.
+            </small>
+        </div>
+
+        <div class="field full-width">
+            <label>Preferred billing frequency</label>
+            <select th:field="*{billingFrequency}">
+                <option value="ONE_TIME">One-time / Project based</option>
+                <option value="MONTHLY">Monthly</option>
+                <option value="QUARTERLY">Quarterly</option>
+                <option value="YEARLY">Yearly</option>
+            </select>
+            <small class="field-hint">
+                Records the billing preference.
+                Does not automatically generate invoices.
+            </small>
+        </div>
+    </div>
+</section>
+
+<section class="panel form-section" th:unless="${editing}">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Client portal access</h3>
+                                <p>Optionally create a login for this client.</p>
+                            </div>
+                        </div>
+
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="createLogin" value="true" id="createLogin">
+                            Enable client login
+                        </label>
+
+                        <div class="field" id="passwordField" hidden>
+                            <label>Temporary password</label>
+                            <div class="password-wrapper">
+                                <input type="password" name="password" id="clientPassword" minlength="8"
+                                    autocomplete="new-password">
+
+                                <button type="button" class="password-toggle" aria-label="Show password"
+                                    onclick="togglePassword(this)">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="form-actions">
+                        <a class="btn-secondary" th:href="@{/admin/clients}">Cancel</a>
+                        <button type="submit" class="btn-primary">Save client</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const toggle = document.getElementById("createLogin");
+        if (toggle) {
+            toggle.addEventListener("change", () => {
+                document.getElementById("passwordField").hidden = !toggle.checked;
+                document.getElementById("clientPassword").required = toggle.checked;
+            });
+        }
+    </script>
+</body>
+
+</html>

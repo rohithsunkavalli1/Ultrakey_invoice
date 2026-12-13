@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <aside class="sidebar" th:fragment="sidebar">
+
+        <a class="brand" th:href="@{/admin/dashboard}">
+            <span class="brand-mark">U</span>
+            <span>Ultrakey<span class="brand-dot">.</span>
+                <small>FINANCE WORKSPACE</small>
+            </span>
+        </a>
+
+        <div class="workspace">
+            <div class="workspace-avatar">U</div>
+            <div>
+                <strong>Ultrakey Invoice</strong>
+                <small>Admin workspace</small>
+            </div>
+        </div>
+
+        <nav class="navigation">
+            <div class="nav-label">WORKSPACE</div>
+
+            <a th:href="@{/admin/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+                <i data-lucide="layout-dashboard"></i> Overview
+            </a>
+
+            <a th:href="@{/admin/invoices}" th:classappend="${activePage == 'invoices'} ? 'active' : ''"><i data-lucide="file-text"></i> Invoices</a>
+
+            <a th:href="@{/admin/quotations}" th:classappend="${activePage == 'quotations'} ? 'active' : ''"><i data-lucide="clipboard-list"></i> Quotations</a>
+
+            <a th:href="@{/admin/clients}" th:classappend="${activePage == 'clients'} ? 'active' : ''"><i data-lucide="users"></i> Clients</a>
+
+            <a th:href="@{/admin/catalogue}" th:classappend="${activePage == 'catalogue'} ? 'active' : ''">
+                <i data-lucide="package"></i> Products &amp; Services
+            </a>
+
+            <div class="nav-label">FINANCE</div>
+
+            <a th:href="@{/admin/payments}" th:classappend="${activePage == 'payments'} ? 'active' : ''"><i data-lucide="wallet"></i> Payments</a>
+
+            <a th:href="@{/admin/reports}" th:classappend="${activePage == 'reports'} ? 'active' : ''"><i data-lucide="chart-no-axes-combined"></i> Reports</a>
+
+            <div class="nav-label">PREFERENCES</div>
+
+            <a th:href="@{/admin/settings}" th:classappend="${activePage == 'settings'} ? 'active' : ''"><i data-lucide="settings"></i> Business Settings</a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin account</small>
+                </div>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" title="Sign out">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </form>
+        </div>
+
+    </aside>
+</body>
+
+</html>

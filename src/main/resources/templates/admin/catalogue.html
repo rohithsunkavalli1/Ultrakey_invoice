@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalogue | Ultrakey Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header class="topbar">
+            <div class="breadcrumb">Workspace / Products &amp; Services</div>
+        </header>
+        <div class="page-content">
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">BILLING CATALOGUE</div>
+                    <h1>Products &amp; Services</h1>
+                    <p>Create reusable items for faster invoicing.</p>
+                </div>
+                <a class="btn-primary" th:href="@{/admin/catalogue/new}">
+                    <i data-lucide="plus"></i> Add item
+                </a>
+            </section>
+
+            <div class="notice" th:if="${success}" th:text="${success}"></div>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Catalogue items</h3>
+                        <p th:text="${#lists.size(items)} + ' matching items'"></p>
+                    </div>
+                    <form class="search-form" method="get" th:action="@{/admin/catalogue}">
+                        <input type="search" name="q" th:value="${q}" placeholder="Search items...">
+                        <label>Status<select name="active"><option value="">All</option><option value="true" th:selected="${filters['active']=='true'}">Active</option><option value="false" th:selected="${filters['active']=='false'}">Archived</option></select></label><label>Type<select name="type"><option value="">All</option><option value="PRODUCT" th:selected="${filters['type']=='PRODUCT'}">Product</option><option value="SERVICE" th:selected="${filters['type']=='SERVICE'}">Service</option></select></label><label>Tax<select name="taxable"><option value="">All</option><option value="true" th:selected="${filters['taxable']=='true'}">Taxable</option><option value="false" th:selected="${filters['taxable']=='false'}">Non-taxable</option></select></label><a class="btn-secondary" th:href="@{/admin/catalogue}">Clear</a><button class="btn-secondary">Search</button>
+                    </form>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item name</th>
+                                <th>Type</th>
+                                <th>Rate</th>
+                                <th>Unit</th>
+                                <th>Taxable</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${items}">
+                                <td><strong th:text="${item.name}"></strong></td>
+                                <td th:text="${item.itemType}"></td>
+                                <td th:text="${#numbers.formatDecimal(item.rate,1,2)}"></td>
+                                <td th:text="${item.unit}"></td>
+                                <td th:text="${item.taxable} ? 'Yes' : 'No'"></td>
+                                <td>
+                                    <span class="status-tag"
+                                          th:classappend="${item.active} ? 'status-active' : 'status-inactive'"
+                                          th:text="${item.active} ? 'Active' : 'Archived'"></span>
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a class="btn-secondary"
+                                           th:href="@{/admin/catalogue/{id}/edit(id=${item.id})}">Edit</a>
+                                        <form method="post"
+                                              th:action="@{/admin/catalogue/{id}/toggle(id=${item.id})}">
+                                            <button class="btn-secondary"
+                                                    th:text="${item.active} ? 'Archive' : 'Restore'"></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(items)}">
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <i data-lucide="package"></i>
+                                        <strong>No items found</strong>
+                                        <p>Add products or services to your catalogue.</p>
+                                        <a class="btn-primary" th:href="@{/admin/catalogue/new}">Add item</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <aside class="sidebar" th:fragment="sidebar">
+
+        <a class="brand" th:href="@{/client/overview}">
+            <span class="brand-mark">U</span>
+            <span>Ultrakey<span class="brand-dot">.</span>
+                <small>FINANCE WORKSPACE</small>
+            </span>
+        </a>
+
+        <div class="workspace">
+            <div class="workspace-avatar">U</div>
+            <div>
+                <strong>Ultrakey Invoice</strong>
+                <small>Client workspace</small>
+            </div>
+        </div>
+
+<nav class="navigation"><div class="nav-label">CLIENT WORKSPACE</div><a th:href="@{/client/overview}" th:classappend="${activePage == 'overview'} ? 'active' : ''"><i data-lucide="layout-dashboard"></i> Overview</a><a th:href="@{/client/invoices}" th:classappend="${activePage == 'invoices'} ? 'active' : ''"><i data-lucide="receipt"></i> Invoices</a><a th:href="@{/client/quotations}" th:classappend="${activePage == 'quotations'} ? 'active' : ''"><i data-lucide="clipboard-list"></i> Quotations</a><a th:href="@{/client/payments}" th:classappend="${activePage == 'payments'} ? 'active' : ''"><i data-lucide="wallet"></i> Payments</a><a th:href="@{/client/profile}" th:classappend="${activePage == 'profile'} ? 'active' : ''"><i data-lucide="user-round"></i> My profile</a></nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="profile-avatar">C</div>
+                <div>
+                    <strong>Client</strong>
+                    <small>Client account</small>
+                </div>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" title="Sign out">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </form>
+        </div>
+
+    </aside>
+</body>
+
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings | Ultrakey Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+<script th:src="@{/js/settings.js}" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main-content">
+        <header class="topbar">
+            <div class="breadcrumb">Workspace / Settings</div>
+        </header>
+
+        <div class="page-content">
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">PREFERENCES</div>
+                    <h1>Business settings</h1>
+                    <p>Manage your company profile and defaults for new documents.</p>
+                </div>
+            </section>
+
+            <div class="notice" th:if="${success}" th:text="${success}"></div>
+
+            <div class="settings-toolbar">
+    <div class="settings-mode">
+        <i data-lucide="lock"></i>
+        <span id="settingsMode">View mode</span>
+    </div>
+    <button type="button" class="btn-secondary" id="editSettings">
+        <i data-lucide="pencil"></i> Edit settings
+    </button>
+</div>
+
+<div class="settings-info">
+    Changes to defaults apply to future documents.
+    Individual invoices and quotations may override these defaults.
+</div>
+
+<form id="settingsForm" method="post"
+      th:action="@{/admin/settings}" th:object="${settings}">
+
+                <div class="notice error-notice" th:if="${#fields.hasAnyErrors()}">
+                    <div th:each="err : ${#fields.allErrors()}" th:text="${err}"></div>
+                </div>
+
+                <section class="panel form-section">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Business profile</h3>
+                            <p>Your company identity on financial documents.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Business name *</label>
+                            <input th:field="*{businessName}" required maxlength="200">
+                        </div>
+                        <div class="field">
+                            <label>Business email</label>
+                            <input type="email" th:field="*{email}">
+                        </div>
+                        <div class="field">
+                            <label>Phone</label>
+                            <input th:field="*{phone}" maxlength="30">
+                        </div>
+                        <div class="field">
+                            <label>GSTIN</label>
+                            <input th:field="*{gstin}" maxlength="15">
+                        </div>
+                        <div class="field full-width">
+                            <label>Website</label>
+                            <input th:field="*{website}">
+                        </div>
+                        <div class="field full-width">
+                            <label>Business address</label>
+                            <textarea th:field="*{address}" rows="3"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel form-section">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Currency and taxation</h3>
+                            <p>Default financial calculation preferences.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Currency</label>
+                            <select th:field="*{currency}">
+                                <option value="INR">INR - Indian Rupee</option>
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - British Pound</option>
+                                <option value="AUD">AUD - Australian Dollar</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Tax name</label>
+                            <input th:field="*{taxName}" required>
+                        </div>
+                        <div class="field">
+                            <label>Tax rate (%)</label>
+                            <input type="number" min="0" max="100"
+                                   step="0.01" th:field="*{taxRate}" required>
+                        </div>
+                        <div class="field">
+                            <label>Tax calculation</label>
+                            <select th:field="*{taxInclusive}">
+                                <option value="false">Tax exclusive</option>
+                                <option value="true">Tax inclusive</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel form-section">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Invoice and quotation preferences</h3>
+                            <p>Document numbering and default deadlines.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Invoice prefix</label>
+                            <input th:field="*{invoicePrefix}" required maxlength="20">
+                        </div>
+                        <div class="field">
+                            <label>Quotation prefix</label>
+                            <input th:field="*{quotationPrefix}" required maxlength="20">
+                        </div>
+                        <div class="field">
+                            <label>Default payment deadline (days)</label>
+                            <input type="number" min="0" max="3650"
+                                   th:field="*{invoiceDueDays}" required>
+                        </div>
+                        <div class="field">
+                            <label>Default quotation validity (days)</label>
+                            <input type="number" min="0" max="3650"
+                                   th:field="*{quotationValidDays}" required>
+                        </div>
+                        <div class="field full-width">
+                            <label>Invoice terms and conditions</label>
+                            <textarea th:field="*{invoiceTerms}" rows="4"></textarea>
+                        </div>
+                        <div class="field full-width">
+                            <label>Quotation terms and conditions</label>
+                            <textarea th:field="*{quotationTerms}" rows="4"></textarea>
+                        </div>
+                        <div class="field full-width">
+                            <label>Document footer</label>
+                            <textarea th:field="*{footerText}" rows="2"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel form-section">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Payment information</h3>
+                            <p>Instructions for customers making payments.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field full-width">
+                            <label>Bank account details</label>
+                            <textarea th:field="*{bankDetails}" rows="4"></textarea>
+                        </div>
+                        <div class="field full-width">
+                            <label>Payment instructions</label>
+                            <textarea th:field="*{paymentInstructions}" rows="3"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions" id="settingsActions" hidden>
+    <button type="button" class="btn-secondary" id="cancelSettings">
+        Cancel
+    </button>
+                    <button class="btn-primary" type="submit">
+                        <i data-lucide="save"></i> Save settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

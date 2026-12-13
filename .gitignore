@@ -31,3 +31,15 @@ build/
 
 ### VS Code ###
 .vscode/
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local backups and archives
+*.bak
+*.backup
+*.zip
+# Implementation phase backups
+phase*-backup-*/
+.phase*-backup-*/

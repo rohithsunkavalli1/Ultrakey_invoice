@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | Ultrakey Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+
+<body>
+
+    <main class="auth-layout">
+
+        <section class="brand-panel">
+            <div class="brand">
+                <div class="brand-mark">U</div>
+                Ultrakey.
+            </div>
+
+            <div class="brand-content">
+                <span class="eyebrow">BUSINESS, SIMPLIFIED</span>
+                <h1>Less paperwork.<br>More progress.</h1>
+                <p>Manage quotations, invoices, clients and payments in one organized workspace.</p>
+
+                <div class="preview">
+                    <div class="preview-label">Invoice management</div>
+                    <div class="preview-title">Your finances, in focus.</div>
+                    <div class="preview-bars">
+                        <span style="height:35%"></span>
+                        <span style="height:55%"></span>
+                        <span style="height:45%"></span>
+                        <span style="height:75%"></span>
+                        <span style="height:65%"></span>
+                        <span style="height:95%"></span>
+                        <span style="height:85%"></span>
+                    </div>
+                </div>
+            </div>
+
+            <footer>Ultrakey Invoice Management</footer>
+        </section>
+
+        <section class="form-panel">
+            <div class="login-card">
+                <span class="eyebrow">YOUR WORKSPACE</span>
+                <h2>Welcome back.</h2>
+                <p class="subtitle">Sign in to manage your business.</p>
+
+                <div class="alert error" th:if="${param.error}">
+                    Invalid email or password.
+                </div>
+
+                <div class="alert success" th:if="${param.logout}">
+                    You have been signed out successfully.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+
+                    <label for="username">Email address</label>
+                    <input id="username" name="username" type="email" placeholder="you@example.com"
+                        autocomplete="username" required>
+
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" placeholder="Enter your password"
+                        autocomplete="current-password" required>
+
+                    <button type="submit">Sign in <span>→</span></button>
+                </form>
+
+                <p class="help-text">
+                    Need access? Contact your administrator.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+
+</html>
