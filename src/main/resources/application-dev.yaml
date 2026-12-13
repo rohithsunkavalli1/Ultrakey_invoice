@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ultrakey_invoice
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}

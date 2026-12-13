@@ -1,3 +1,14 @@
 spring:
   application:
-    name: invoice
+    name: ultrakey-invoice
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
