@@ -20,6 +20,7 @@ public class PortalController {
  private final BillingService billing;
  private final SettlementService settlement;
  private final BillingPdfService pdf;
+ private final RazorpayService razorpay;
  private Client owner(Authentication a){
   var u=users.findByEmailIgnoreCase(a.getName()).filter(x->x.isEnabled() && x.getRole()==Role.CLIENT).orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN));
   return clients.findByUser_IdAndActiveTrue(u.getId()).orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN));
@@ -47,7 +48,7 @@ public class PortalController {
   m.addAttribute("pendingCount",quotes.stream().filter(d->"ISSUED".equals(d.getDisplayStatus())).count());return "portal/workspace";
  }
  @GetMapping("/admin/clients/{id}") public String client(@PathVariable Long id,Model m){profile(m,clients.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND)),true);m.addAttribute("activePage","clients");return "portal/profile";}
- @GetMapping("/client/{section:invoices|quotations}/{id}") public String view(Authentication a,@PathVariable String section,@PathVariable Long id,Model m){var d=owned(a,section,id);m.addAttribute("doc",d);m.addAttribute("activePage",section);m.addAttribute("section",section);m.addAttribute("payments",section.equals("invoices")?settlement.history(id):List.of());return "portal/document";}
+ @GetMapping("/client/{section:invoices|quotations}/{id}") public String view(Authentication a,@PathVariable String section,@PathVariable Long id,Model m){var d=owned(a,section,id);m.addAttribute("doc",d);m.addAttribute("razorpayEnabled",razorpay.enabled());m.addAttribute("activePage",section);m.addAttribute("section",section);m.addAttribute("payments",section.equals("invoices")?settlement.history(id):List.of());return "portal/document";}
  @PostMapping("/client/quotations/{id}/decision") public String decide(Authentication a,@PathVariable Long id,@RequestParam boolean accept,@RequestParam(defaultValue="") String reason,RedirectAttributes flash){owned(a,"quotations",id);try{settlement.decide(id,accept,reason);flash.addFlashAttribute("success","Decision recorded.");}catch(IllegalArgumentException e){flash.addFlashAttribute("error",e.getMessage());}return "redirect:/client/quotations/"+id;}
  @GetMapping("/client/{section:invoices|quotations}/{id}/pdf") public ResponseEntity<byte[]> download(Authentication a,@PathVariable String section,@PathVariable Long id){var d=owned(a,section,id);return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore()).header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.attachment().filename(d.getNumber().replaceAll("[^A-Za-z0-9_-]","_")+".pdf").build().toString()).body(pdf.render(d,section.equals("invoices")?settlement.history(id):List.of(),false));}
 }

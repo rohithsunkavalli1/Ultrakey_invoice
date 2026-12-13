@@ -15,6 +15,7 @@ public class BillingService {
  private final ClientRepository clients;
  private final BusinessSettingsService settings;
  private final CalculationService calculator;
+ private final NotificationService notifications;
  public List<BillingDocument> list(String kind){return documents.findByKindOrderByIdDesc(kind);}
  public BillingDocument find(String kind,Long id){return documents.findByIdAndKind(id,kind).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));}
  private String snapshot(String... values){return String.join("\n",Arrays.stream(values).filter(v->v!=null&&!v.isBlank()).toList());}
@@ -48,6 +49,6 @@ public class BillingService {
   for(var input:f.getLines()){BillingLine l=new BillingLine();l.setTitle(input.getTitle().trim());l.setDescription(input.getDescription());l.setQuantity(input.getQuantity());l.setRate(input.getRate());l.setAdjustmentPercent(input.getAdjustmentPercent());l.setTaxable(input.isTaxable());d.getLines().add(l);}
   return documents.saveAndFlush(d);
  }
- @Transactional public void issue(String kind,Long id){var d=find(kind,id);if(!"DRAFT".equals(d.getStatus()))throw new IllegalArgumentException("Only drafts can be issued.");if(!clients.findById(d.getClientId()).map(Client::isActive).orElse(false))throw new IllegalArgumentException("Client is archived.");d.setStatus("ISSUED");}
+ @Transactional public void issue(String kind,Long id){var d=find(kind,id);if(!"DRAFT".equals(d.getStatus()))throw new IllegalArgumentException("Only drafts can be issued.");if(!clients.findById(d.getClientId()).map(Client::isActive).orElse(false))throw new IllegalArgumentException("Client is archived.");d.setStatus("ISSUED");notifications.document(d,kind.equals("INVOICE")?"New invoice":"New quotation",null);}
  @Transactional public void cancel(String kind,Long id){var d=find(kind,id);if(d.getSourceQuotationId()!=null)throw new IllegalArgumentException("Converted drafts cannot be cancelled in this version.");if(!"DRAFT".equals(d.getStatus()))throw new IllegalArgumentException("Only drafts can be cancelled in this version.");d.setStatus("CANCELLED");}
 }

@@ -13,6 +13,7 @@ public class SettlementService {
  private final InvoicePaymentRepository payments;
  private final ClientRepository clients;
  private final BusinessSettingsService settings;
+ private final NotificationService notifications;
  private LocalDate today(){return LocalDate.now(ZoneId.of("Asia/Kolkata"));}
  private BillingDocument lock(Long id,String kind){return documents.lockDocument(id,kind).orElseThrow(()->new IllegalArgumentException("Document not found."));}
  public List<InvoicePayment> history(Long id){return payments.findByDocumentIdOrderByIdDesc(id);}
@@ -21,7 +22,7 @@ public class SettlementService {
   var d=lock(id,"QUOTATION");
   if(!"ISSUED".equals(d.getStatus())||d.getDueDate().isBefore(today()))throw new IllegalArgumentException("Only valid issued quotations can be decided.");
   if(!accept&&(reason==null||reason.isBlank()||reason.length()>500))throw new IllegalArgumentException("Enter a decline reason (maximum 500 characters).");
-  d.setStatus(accept?"ACCEPTED":"DECLINED");d.setDeclineReason(accept?null:reason.trim());
+  d.setStatus(accept?"ACCEPTED":"DECLINED");d.setDeclineReason(accept?null:reason.trim());notifications.document(d,"Quotation decision",null);
  }
  @Transactional public Long convert(Long id){
   var q=lock(id,"QUOTATION");
@@ -45,6 +46,6 @@ public class SettlementService {
   if(amount==null||amount.signum()<=0||amount.scale()>2||amount.compareTo(d.getBalance())>0)throw new IllegalArgumentException("Payment must be positive, at most two decimals and within the outstanding balance.");
   if(date==null||date.isBefore(d.getIssueDate())||date.isAfter(today()))throw new IllegalArgumentException("Payment date must be between issue date and today.");
   if(!Set.of("BANK","UPI","CASH","CARD","OTHER").contains(method)||reference.length()>150||notes.length()>500)throw new IllegalArgumentException("Invalid payment details.");
-  var p=new InvoicePayment();p.setDocumentId(id);p.setAmount(amount);p.setPaymentDate(date);p.setMethod(method);p.setReference(reference);p.setNotes(notes);p.setRequestKey(key);payments.save(p);d.setPaidAmount(d.getPaidAmount().add(amount));
+  var p=new InvoicePayment();p.setDocumentId(id);p.setAmount(amount);p.setPaymentDate(date);p.setMethod(method);p.setReference(reference);p.setNotes(notes);p.setRequestKey(key);payments.save(p);d.setPaidAmount(d.getPaidAmount().add(amount));notifications.document(d,"Payment receipt",amount);
  }
 }
