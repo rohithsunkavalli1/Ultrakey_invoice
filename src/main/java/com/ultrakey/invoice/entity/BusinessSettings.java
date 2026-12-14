@@ -16,6 +16,11 @@ public class BusinessSettings {
     private Long id;
 
     @NotBlank
+    @Pattern(regexp = "modern|classic")
+    @Column(length = 10, nullable = false)
+    private String pdfTemplate = "modern";
+
+    @NotBlank
     @Size(max = 200)
     private String businessName;
 

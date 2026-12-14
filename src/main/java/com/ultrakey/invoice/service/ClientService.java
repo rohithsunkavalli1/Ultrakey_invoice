@@ -30,34 +30,12 @@ public class ClientService {
     }
 
     @Transactional
-    public void create(Client client, boolean createLogin, String password) {
+    public void create(Client client) {
 
         client.setId(null);
         client.setUser(null);
         client.setActive(true);
         client.setEmail(client.getEmail().trim().toLowerCase(Locale.ROOT));
-
-        if (createLogin) {
-            if (password == null || password.length() < 8
-                    || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-                throw new IllegalArgumentException(
-                        "Password must contain at least 8 characters and at most 72 UTF-8 bytes.");
-            }
-
-            if (userRepository.existsByEmailIgnoreCase(client.getEmail())) {
-                throw new IllegalArgumentException(
-                        "An account already exists with this email.");
-            }
-
-            User user = new User();
-            user.setFullName(client.getBusinessName());
-            user.setEmail(client.getEmail());
-            user.setPasswordHash(passwordEncoder.encode(password));
-            user.setRole(Role.CLIENT);
-            user.setEnabled(true);
-
-            client.setUser(userRepository.save(user));
-        }
 
         clientRepository.save(client);
     }

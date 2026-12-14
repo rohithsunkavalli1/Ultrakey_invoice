@@ -51,8 +51,6 @@ public class ClientController {
     public String create(
             @Valid @ModelAttribute("client") Client client,
             BindingResult result,
-            @RequestParam(defaultValue = "false") boolean createLogin,
-            @RequestParam(defaultValue = "") String password,
             Model model, RedirectAttributes redirect) {
 
         if (result.hasErrors()) {
@@ -60,14 +58,14 @@ public class ClientController {
         }
 
         try {
-            clientService.create(client, createLogin, password);
+            clientService.create(client);
         } catch (IllegalArgumentException ex) {
             model.addAttribute("error", ex.getMessage());
             return form(model, false, null);
         }
 
-        redirect.addFlashAttribute("success", "Client created successfully.");
-        return "redirect:/admin/clients";
+        redirect.addFlashAttribute("success", "Client created. Use account setup to invite the client if needed.");
+        return "redirect:/admin/clients/" + client.getId();
     }
 
     @GetMapping("/{id}/edit")

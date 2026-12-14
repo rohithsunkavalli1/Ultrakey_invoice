@@ -40,6 +40,7 @@ public class BusinessSettingsService {
         s.setInvoiceTerms(input.getInvoiceTerms());
         s.setQuotationTerms(input.getQuotationTerms());
         s.setFooterText(input.getFooterText());
+        s.setPdfTemplate(input.getPdfTemplate());
     }
 
     @Transactional

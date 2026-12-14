@@ -32,7 +32,43 @@ public class NotificationService {
         return HtmlUtils.htmlEscape(s == null ? "" : s);
     }
 
+    private final java.util.concurrent.ThreadPoolExecutor emailExecutor = new java.util.concurrent.ThreadPoolExecutor(2,
+            2, 0L, java.util.concurrent.TimeUnit.MILLISECONDS, new java.util.concurrent.ArrayBlockingQueue<>(100),
+            r -> {
+                Thread t = new Thread(r, "ultrakey-email");
+                t.setDaemon(true);
+                return t;
+            }, new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
+
+    @jakarta.annotation.PreDestroy
+    public void stopEmailExecutor() {
+        emailExecutor.shutdown();
+        try {
+            if (!emailExecutor.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS))
+                emailExecutor.shutdownNow();
+        } catch (InterruptedException e) {
+            emailExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public boolean send(String to, String subject, String body, String link) {
+        if (to == null || to.isBlank() || env.getProperty("MAIL_USERNAME", "").isBlank()
+                || env.getProperty("MAIL_PASSWORD", "").isBlank())
+            return false;
+        try {
+            emailExecutor.execute(() -> {
+                if (deliver(to, subject, body, link))
+                    log.info("Email delivery succeeded");
+            });
+            return true;
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            log.warn("Email queue full or stopped");
+            return false;
+        }
+    }
+
+    private boolean deliver(String to, String subject, String body, String link) {
         try {
             String user = env.getProperty("MAIL_USERNAME", "");
             String password = env.getProperty("MAIL_PASSWORD", "");

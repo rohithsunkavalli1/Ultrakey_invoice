@@ -139,32 +139,7 @@
     </div>
 </section>
 
-<section class="panel form-section" th:unless="${editing}">
-                        <div class="panel-header">
-                            <div>
-                                <h3>Client portal access</h3>
-                                <p>Optionally create a login for this client.</p>
-                            </div>
-                        </div>
-
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="createLogin" value="true" id="createLogin">
-                            Enable client login
-                        </label>
-
-                        <div class="field" id="passwordField" hidden>
-                            <label>Temporary password</label>
-                            <div class="password-wrapper">
-                                <input type="password" name="password" id="clientPassword" minlength="8"
-                                    autocomplete="new-password">
-
-                                <button type="button" class="password-toggle" aria-label="Show password"
-                                    onclick="togglePassword(this)">
-                                    <i data-lucide="eye"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </section>
+<section class="panel form-section" th:unless="${editing}"><h3>Client portal access</h3><p>After saving, send an account setup link from the client profile. No temporary password is required.</p></section>
 
                     <div class="form-actions">
                         <a class="btn-secondary" th:href="@{/admin/clients}">Cancel</a>
@@ -175,15 +150,7 @@
         </main>
     </div>
 
-    <script>
-        const toggle = document.getElementById("createLogin");
-        if (toggle) {
-            toggle.addEventListener("change", () => {
-                document.getElementById("passwordField").hidden = !toggle.checked;
-                document.getElementById("clientPassword").required = toggle.checked;
-            });
-        }
-    </script>
+
 </body>
 
 </html>

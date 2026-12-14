@@ -132,6 +132,11 @@
                     </div>
                     <div class="form-grid">
                         <div class="field">
+                            <label>PDF template (all downloads)</label>
+                            <select th:field="*{pdfTemplate}"><option value="modern">Modern Signature</option><option value="classic">Classic Professional</option></select>
+                            <small>Applies to existing and new documents when downloaded.</small>
+                        </div>
+                        <div class="field">
                             <label>Invoice prefix</label>
                             <input th:field="*{invoicePrefix}" required maxlength="20">
                         </div>
