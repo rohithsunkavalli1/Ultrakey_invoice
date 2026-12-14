@@ -34,13 +34,22 @@ public class BillingPdfService {
   if(parts.length>1){Paragraph body=new Paragraph(parts[1],font(10,Font.NORMAL,INK));body.setLeading(12);c.addElement(body);}
   return c;
  }
+ private static String normalize(String value){return text(value).replace("\r\n","\n").replace('\r','\n').strip();}
  private static String stripSuffix(String snapshot,String suffix){
-  if(text(suffix).isBlank())return snapshot;
-  if(snapshot.endsWith("\n"+suffix))return snapshot.substring(0,snapshot.length()-suffix.length()-1);
+  suffix=normalize(suffix);
+  if(suffix.isBlank())return snapshot;
+  if(snapshot.endsWith("\n"+suffix))return snapshot.substring(0,snapshot.length()-suffix.length()-1).stripTrailing();
   return snapshot;
  }
+ private static boolean bankStart(String line){return line.strip().replaceFirst("^[•*\\-]\\s*", "").matches("(?i)^(bank\\b.*|upi\\s*(id|:).*|account\\s*(details|number|no\\.?).*|a/c\\s*:.*|ifsc\\s*:.*)");}
+ private static boolean instructionStart(String line){return line.strip().replaceFirst("^[•*\\-]\\s*", "").matches("(?i)^(please\\s+(remit|pay|make|transfer).*|payment instructions\\s*:?.*|include the (invoice|quotation).*|share the payment.*|payment (must|is due|should).*|pay (the|by|via).*)");}
  private static void section(Document pdf,String label,String value)throws DocumentException{
-  if(!text(value).isBlank()){heading(pdf,label);paragraph(pdf,value);}
+  if(!text(value).isBlank()){
+   Paragraph p=new Paragraph(label,font(11,Font.BOLD,INK));p.setSpacingBefore(8);p.setSpacingAfter(4);p.setKeepTogether(true);
+   String[] lines=normalize(value).split("\n",2);
+   p.add(new Chunk("\n"+lines[0],font(10,Font.NORMAL,INK)));pdf.add(p);
+   if(lines.length>1)paragraph(pdf,lines[1]);
+  }
  }
  private static String date(java.time.LocalDate value){return value==null?"":value.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM uuuu",java.util.Locale.ENGLISH));}
  public byte[] render(BillingDocument d,List<InvoicePayment> payments,boolean classic) {
@@ -59,15 +68,28 @@ public class BillingPdfService {
    Paragraph title=new Paragraph(text(d.getTitle()),font(17,Font.BOLD,INK));title.setSpacingBefore(10);title.setSpacingAfter(6);pdf.add(title);
     if(!text(d.getTitle()).equalsIgnoreCase(text(d.getDescription())))paragraph(pdf,d.getDescription());
     BusinessSettings current=settings.get();
-    String sender=text(d.getBusinessSnapshot());
-    String footer=text(current.getFooterText()), bank="", instructions="";
-    // Only detach historical fields when their exact saved suffix matches current settings.
-    sender=stripSuffix(sender,footer);
-    String candidate=stripSuffix(sender,text(current.getPaymentInstructions()));
-    if(!candidate.equals(sender)){instructions=text(current.getPaymentInstructions());sender=candidate;}
-    candidate=stripSuffix(sender,text(current.getBankDetails()));
-    if(!candidate.equals(sender)){bank=text(current.getBankDetails());sender=candidate;}
-    PdfPTable dates=new PdfPTable(2);dates.setWidthPercentage(100);dates.setSpacingBefore(8);dates.setSpacingAfter(5);
+         String sender=normalize(d.getBusinessSnapshot());
+     String footer=normalize(current.getFooterText()), bank="", instructions="", additional="";
+     sender=stripSuffix(sender,footer);
+     String candidate=stripSuffix(sender,current.getPaymentInstructions());
+     if(!candidate.equals(sender)){instructions=normalize(current.getPaymentInstructions());sender=candidate;}
+     candidate=stripSuffix(sender,current.getBankDetails());
+     if(!candidate.equals(sender)){bank=normalize(current.getBankDetails());sender=candidate;}
+     // Legacy snapshots omit empty fields and have no delimiters. Recognize explicit payment markers only.
+     StringBuilder partyText=new StringBuilder(), bankText=new StringBuilder(), instructionText=new StringBuilder(), extraText=new StringBuilder();
+     int mode=0;
+     for(String line:sender.split("\n",-1)){
+      if(mode!=0 && line.strip().matches("(?i)^(thank you\\b.*|footer\\s*:.*)"))mode=3;
+      else if(mode!=3 && instructionStart(line))mode=2;
+      else if(mode==0 && bankStart(line))mode=1;
+      StringBuilder target=mode==0?partyText:mode==1?bankText:mode==2?instructionText:extraText;
+      if(target.length()>0)target.append('\n');target.append(line);
+     }
+     sender=partyText.toString().strip();
+     if(bank.isBlank())bank=bankText.toString().strip();else if(bankText.length()>0)additional=bankText.toString();
+     if(instructions.isBlank())instructions=instructionText.toString().strip();else if(instructionText.length()>0)additional=(additional+"\n"+instructionText).strip();
+     if(extraText.length()>0 && !extraText.toString().strip().equals(footer))additional=(additional+"\n"+extraText).strip();
+PdfPTable dates=new PdfPTable(2);dates.setWidthPercentage(100);dates.setSpacingBefore(8);dates.setSpacingAfter(5);
     dates.addCell(cell("ISSUE DATE",font(9,Font.BOLD,MUTED),accent,Element.ALIGN_LEFT));
     dates.addCell(cell("INVOICE".equals(d.getKind())?"DUE DATE":"VALID UNTIL",font(9,Font.BOLD,MUTED),accent,Element.ALIGN_LEFT));
     dates.addCell(cell(date(d.getIssueDate()),font(12,Font.BOLD,INK),accent,Element.ALIGN_LEFT));
@@ -92,7 +114,8 @@ public class BillingPdfService {
    if("INVOICE".equals(d.getKind())){pair(totals,"Paid",money(d.getPaidAmount()),null);pair(totals,"Balance due",d.getCurrency()+" "+money(d.getBalance()),accent);}pdf.add(totals);
    if(!payments.isEmpty()){heading(pdf,"Payment history");PdfPTable history=new PdfPTable(new float[]{1,1,2,1});history.setWidthPercentage(100);history.setHeaderRows(1);for(String h:new String[]{"Date","Method","Reference","Amount"})history.addCell(cell(h,font(9,Font.BOLD,headerText),header,Element.ALIGN_LEFT));for(InvoicePayment p:payments){for(String v:new String[]{p.getPaymentDate().toString(),p.getMethod(),p.getReference(),money(p.getAmount())})history.addCell(cell(v,font(9,Font.NORMAL,INK),null,Element.ALIGN_LEFT));}pdf.add(history);}
    if("INVOICE".equals(d.getKind())){section(pdf,"Bank details",bank);section(pdf,"Payment instructions",instructions);}
-   if(!text(d.getTerms()).isBlank()){heading(pdf,"Terms and conditions");paragraph(pdf,d.getTerms());}
+   section(pdf,"Terms and conditions",d.getTerms());
+    section(pdf,"Additional historical information",additional);
    if(!footer.isBlank()){
     PdfPTable closing=new PdfPTable(1);closing.setWidthPercentage(100);closing.setSpacingBefore(12);closing.setKeepTogether(true);
     PdfPCell foot=cell(footer,font(9,Font.NORMAL,MUTED),null,Element.ALIGN_CENTER);
