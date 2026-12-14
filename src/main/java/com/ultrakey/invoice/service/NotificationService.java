@@ -53,8 +53,7 @@ public class NotificationService {
     }
 
     public boolean send(String to, String subject, String body, String link) {
-        if (to == null || to.isBlank() || env.getProperty("MAIL_USERNAME", "").isBlank()
-                || env.getProperty("MAIL_PASSWORD", "").isBlank())
+        if (to == null || to.isBlank() || !mailConfigured())
             return false;
         try {
             emailExecutor.execute(() -> {
@@ -70,6 +69,8 @@ public class NotificationService {
 
     private boolean deliver(String to, String subject, String body, String link) {
         try {
+            if ("brevo".equalsIgnoreCase(env.getProperty("MAIL_TRANSPORT", "smtp")))
+                return deliverBrevo(to, subject, body, link);
             String user = env.getProperty("MAIL_USERNAME", "");
             String password = env.getProperty("MAIL_PASSWORD", "");
             if (user.isBlank() || password.isBlank() || to == null || to.isBlank())
@@ -102,6 +103,36 @@ public class NotificationService {
             log.warn("Email delivery failed", e);
             return false;
         }
+    }
+
+    private boolean mailConfigured() {
+        if ("brevo".equalsIgnoreCase(env.getProperty("MAIL_TRANSPORT", "smtp")))
+            return !env.getProperty("BREVO_API_KEY", "").isBlank()
+                    && !env.getProperty("BREVO_SENDER_EMAIL", "").isBlank();
+        return !env.getProperty("MAIL_USERNAME", "").isBlank() && !env.getProperty("MAIL_PASSWORD", "").isBlank();
+    }
+
+    private final java.net.http.HttpClient brevoClient = java.net.http.HttpClient.newBuilder()
+            .connectTimeout(java.time.Duration.ofSeconds(5)).build();
+
+    private boolean deliverBrevo(String to, String subject, String body, String link) throws Exception {
+        var payload = java.util.Map.of(
+                "sender", java.util.Map.of("name", "Ultrakey", "email", env.getProperty("BREVO_SENDER_EMAIL", "")),
+                "to", java.util.List.of(java.util.Map.of("email", to)),
+                "subject", subject,
+                "textContent", body + "\n" + link,
+                "htmlContent", "<div style='font-family:Arial;color:#344b36'><h2>Ultrakey.</h2><h3>" + esc(subject)
+                        + "</h3><p>" + esc(body) + "</p><p><a href='" + esc(link) + "'>Open workspace</a></p></div>");
+        String json = new tools.jackson.databind.ObjectMapper().writeValueAsString(payload);
+        var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create("https://api.brevo.com/v3/smtp/email"))
+                .timeout(java.time.Duration.ofSeconds(15))
+                .header("api-key", env.getProperty("BREVO_API_KEY", ""))
+                .header("Content-Type", "application/json")
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(json)).build();
+        int status = brevoClient.send(request, java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode();
+        if (status < 200 || status >= 300)
+            log.warn("Brevo delivery failed: HTTP {}", status);
+        return status >= 200 && status < 300;
     }
 
     public boolean invite(Long id, String token) {

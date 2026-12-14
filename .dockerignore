@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+target
+*.dump
+*.sql.gz
+*.zip
+*.ps1
+.idea
+.vscode
