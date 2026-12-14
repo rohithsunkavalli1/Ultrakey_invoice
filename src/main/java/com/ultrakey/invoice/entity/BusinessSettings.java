@@ -15,6 +15,10 @@ public class BusinessSettings {
     @Id
     private Long id;
 
+    @Min(1) @Max(12)
+    @Column(nullable = false)
+    private int financialYearStartMonth = 4;
+
     @NotBlank
     @Pattern(regexp = "modern|classic")
     @Column(length = 10, nullable = false)

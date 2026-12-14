@@ -16,7 +16,7 @@ public class SettlementService {
  private final NotificationService notifications;
  private LocalDate today(){return LocalDate.now(ZoneId.of("Asia/Kolkata"));}
  private BillingDocument lock(Long id,String kind){return documents.lockDocument(id,kind).orElseThrow(()->new IllegalArgumentException("Document not found."));}
- public List<InvoicePayment> history(Long id){return payments.findByDocumentIdOrderByIdDesc(id);}
+ public List<InvoicePayment> history(Long id){return payments.findByDocumentIdOrderByPaymentDateDescIdDesc(id);}
  public List<BillingDocument> accepted(){return documents.findByKindOrderByIdDesc("QUOTATION").stream().filter(d->"ACCEPTED".equals(d.getStatus())).toList();}
  @Transactional public void decide(Long id,boolean accept,String reason){
   var d=lock(id,"QUOTATION");

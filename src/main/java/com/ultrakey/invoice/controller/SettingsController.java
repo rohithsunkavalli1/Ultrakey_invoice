@@ -27,7 +27,7 @@ public class SettingsController {
                 "quotationPrefix", "invoiceDueDays",
                 "quotationValidDays", "bankDetails",
                 "paymentInstructions", "invoiceTerms",
-                "quotationTerms", "footerText", "pdfTemplate");
+                "quotationTerms", "footerText", "pdfTemplate", "financialYearStartMonth");
     }
 
     @GetMapping

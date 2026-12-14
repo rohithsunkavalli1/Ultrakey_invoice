@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class BusinessSettingsService {
 
     private final BusinessSettingsRepository repository;
+    private final com.ultrakey.invoice.repository.BillingDocumentRepository documents;
 
     public BusinessSettings get() {
         return repository.findById(1L).orElseThrow();
@@ -22,6 +23,7 @@ public class BusinessSettingsService {
         BusinessSettings s = repository.lockSettings().orElseThrow();
 
         s.setBusinessName(input.getBusinessName());
+        s.setFinancialYearStartMonth(input.getFinancialYearStartMonth());
         s.setEmail(input.getEmail());
         s.setPhone(input.getPhone());
         s.setAddress(input.getAddress());
@@ -46,16 +48,26 @@ public class BusinessSettingsService {
     @Transactional
     public String nextInvoiceNumber() {
         BusinessSettings s = repository.lockSettings().orElseThrow();
-        long number = s.getNextInvoiceNumber();
-        s.setNextInvoiceNumber(number + 1);
-        return s.getInvoicePrefix() + String.format("%05d", number);
+        long number = Math.max(1L, s.getNextInvoiceNumber());
+        String candidate;
+        do {
+            candidate = s.getInvoicePrefix() + String.format(java.util.Locale.ROOT, "%05d", number);
+            number = Math.incrementExact(number);
+        } while (documents.existsByNumber(candidate));
+        s.setNextInvoiceNumber(number);
+        return candidate;
     }
 
     @Transactional
     public String nextQuotationNumber() {
         BusinessSettings s = repository.lockSettings().orElseThrow();
-        long number = s.getNextQuotationNumber();
-        s.setNextQuotationNumber(number + 1);
-        return s.getQuotationPrefix() + String.format("%05d", number);
+        long number = Math.max(1L, s.getNextQuotationNumber());
+        String candidate;
+        do {
+            candidate = s.getQuotationPrefix() + String.format(java.util.Locale.ROOT, "%05d", number);
+            number = Math.incrementExact(number);
+        } while (documents.existsByNumber(candidate));
+        s.setNextQuotationNumber(number);
+        return candidate;
     }
 }

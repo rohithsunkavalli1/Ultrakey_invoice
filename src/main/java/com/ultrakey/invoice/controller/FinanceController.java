@@ -46,7 +46,7 @@ public class FinanceController {
             case "oldest" -> Comparator.comparing(BillingDocument::getIssueDate).thenComparing(BillingDocument::getId);
             case "due" -> Comparator.comparing(BillingDocument::getDueDate).thenComparing(BillingDocument::getId);
             case "title" -> Comparator.comparing(BillingDocument::getTitle, String.CASE_INSENSITIVE_ORDER).thenComparing(BillingDocument::getId);
-            default -> Comparator.comparing(BillingDocument::getIssueDate).thenComparing(BillingDocument::getId).reversed();
+            default -> Comparator.comparing(BillingDocument::getId).reversed();
         };
     }
     static List<BillingDocument> filter(List<BillingDocument> docs, Map<String, String> f) {
@@ -95,7 +95,7 @@ public class FinanceController {
                         && match(r.payment().getMethod(), f.get("method"))
                         && (r.doc().getNumber() + " " + r.doc().getClientSnapshot() + " " + r.payment().getReference())
                                 .toLowerCase(Locale.ROOT).contains(f.getOrDefault("q", "").toLowerCase(Locale.ROOT)))
-                .sorted(Comparator.comparing((PaymentRow r) -> r.payment().getPaymentDate()).reversed()).toList();
+                .sorted(Comparator.comparing((PaymentRow r) -> r.payment().getPaymentDate()).thenComparing(r -> r.payment().getId()).reversed()).toList();
         var groups = inv.stream()
                 .collect(Collectors.groupingBy(BillingDocument::getCurrency, TreeMap::new, Collectors.toList()));
         var summaries = new ArrayList<Summary>();

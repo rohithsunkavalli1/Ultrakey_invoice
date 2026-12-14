@@ -44,7 +44,7 @@ public class PortalController {
   var quotes=documents.findByClientIdAndKindOrderByIdDesc(c.getId(),"QUOTATION").stream().filter(this::visible).toList();
   var rows=new ArrayList<PaymentRow>();var sums=new TreeMap<String,java.math.BigDecimal[]>();
   for(var d:inv){var v=sums.computeIfAbsent(d.getCurrency(),k->new java.math.BigDecimal[]{java.math.BigDecimal.ZERO,java.math.BigDecimal.ZERO});v[0]=v[0].add(d.getPaidAmount());v[1]=v[1].add(d.getBalance());if(page.equals("payments"))for(var pay:settlement.history(d.getId()))rows.add(new PaymentRow(d.getNumber(),d.getId(),d.getCurrency(),pay));}
-  rows.sort(Comparator.comparing((PaymentRow x)->x.payment().getPaymentDate()).reversed());
+  rows.sort(Comparator.comparing((PaymentRow x)->x.payment().getPaymentDate()).thenComparing(x->x.payment().getId()).reversed());
   m.addAttribute("paymentRows",rows);m.addAttribute("summaries",sums.entrySet().stream().map(e->new CurrencySummary(e.getKey(),e.getValue()[0],e.getValue()[1])).toList());
   m.addAttribute("pendingCount",quotes.stream().filter(d->"ISSUED".equals(d.getDisplayStatus())).count());return "portal/workspace";
  }

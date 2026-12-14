@@ -28,7 +28,12 @@
 
             <div class="notice" th:if="${success}" th:text="${success}"></div>
 
-            <div class="settings-toolbar">
+            <section class="panel form-section"><div class="panel-header"><div><h3>Business logo</h3><p>PNG or JPEG, maximum 2 MB. Saved separately from other settings.</p></div></div>
+<div class="notice error-notice" th:if="${logoError}" th:text="${logoError}"></div>
+<img th:src="@{/admin/settings/logo}" alt="Business logo" style="max-width:240px;max-height:90px;object-fit:contain" onerror="this.hidden=true">
+<form method="post" enctype="multipart/form-data" th:action="@{/admin/settings/logo}"><input type="file" name="logo" accept="image/png,image/jpeg" required onchange="const p=document.getElementById('logoPreview');if(this.files[0]){p.src=URL.createObjectURL(this.files[0]);p.hidden=false;}"><img id="logoPreview" hidden alt="New logo preview" style="max-width:240px;max-height:90px;object-fit:contain"><button class="btn-primary" type="submit">Upload logo</button></form>
+<form method="post" th:action="@{/admin/settings/logo/remove}"><button class="btn-secondary" type="submit">Remove logo</button></form></section>
+<div class="settings-toolbar">
     <div class="settings-mode">
         <i data-lucide="lock"></i>
         <span id="settingsMode">View mode</span>
@@ -58,7 +63,7 @@
                         </div>
                     </div>
 
-                    <div class="form-grid">
+                    <div class="form-grid"><div class="field"><label>Financial year start month (1 = January, 4 = April)</label><select th:field="*{financialYearStartMonth}"><option th:each="m : ${#numbers.sequence(1,12)}" th:value="${m}" th:text="${m}"></option></select></div>
                         <div class="field">
                             <label>Business name *</label>
                             <input th:field="*{businessName}" required maxlength="200">

@@ -11,7 +11,9 @@ import java.math.RoundingMode;
 import java.util.List;
 
 @Service
+@lombok.RequiredArgsConstructor
 public class BillingPdfService {
+ private final BusinessLogoService logos;
  private static final Color INK = new Color(37,43,45);
  private static final Color SAGE = new Color(222,235,207);
  private static final Color MUTED = new Color(88,99,96);
@@ -30,6 +32,9 @@ public class BillingPdfService {
    PdfWriter writer=PdfWriter.getInstance(pdf,out);
    writer.setPageEvent(new PdfPageEventHelper(){@Override public void onEndPage(PdfWriter w,Document doc){ColumnText.showTextAligned(w.getDirectContent(),Element.ALIGN_RIGHT,new Phrase("Page "+w.getPageNumber(),font(9,Font.NORMAL,MUTED)),doc.right(),24,0);}});
    pdf.addTitle(d.getKind()+" "+d.getNumber());pdf.open();
+   byte[] logo=logos.get();
+   if(logo!=null){try{Image img=Image.getInstance(logo);img.scaleToFit(150,55);img.setAlignment(Element.ALIGN_LEFT);img.setSpacingAfter(10);pdf.add(img);}catch(java.io.IOException e){throw new IllegalStateException("Invalid stored logo",e);}}
+
    Color header=classic?Color.WHITE:INK;Color headerText=classic?INK:Color.WHITE;Color accent=classic?new Color(235,235,235):SAGE;
    PdfPTable banner=new PdfPTable(new float[]{1,1});banner.setWidthPercentage(100);
    banner.addCell(cell(d.getKind(),font(23,Font.BOLD,headerText),header,Element.ALIGN_LEFT));

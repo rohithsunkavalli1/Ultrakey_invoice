@@ -3,6 +3,7 @@ import com.ultrakey.invoice.entity.BillingDocument;
 import org.springframework.data.jpa.repository.*;
 import java.util.*;
 public interface BillingDocumentRepository extends JpaRepository<BillingDocument,Long> {
+ boolean existsByNumber(String number);
  Optional<BillingDocument> findBySourceQuotationId(Long id);
  @Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
  @Query("select d from BillingDocument d where d.id = :id and d.kind = :kind")

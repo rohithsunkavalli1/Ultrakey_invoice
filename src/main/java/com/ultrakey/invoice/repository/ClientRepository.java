@@ -14,7 +14,7 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
         SELECT c FROM Client c
         WHERE LOWER(c.businessName) LIKE LOWER(CONCAT('%', :q, '%'))
         OR LOWER(c.email) LIKE LOWER(CONCAT('%', :q, '%'))
-        ORDER BY c.createdAt DESC
+        ORDER BY c.createdAt DESC, c.id DESC
         """)
     List<Client> search(@Param("q") String query);
     java.util.Optional<com.ultrakey.invoice.entity.Client> findByUser_IdAndActiveTrue(Long userId);
