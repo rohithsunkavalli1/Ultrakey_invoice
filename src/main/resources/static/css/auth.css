@@ -225,3 +225,10 @@ button:hover {
         padding: 24px;
     }
 }
+
+/* Phase 17B.2: shared premium visual system */
+:root{--background:#f1f3ef;--ink:#202422;--muted:#626b65;--accent:#b8e99d;--border:#dfe4de}
+.brand-panel{background:radial-gradient(ellipse at 85% 85%,#35453a 0%,#202422 55%);border-radius:30px}
+.preview{background:#2b322d;border-color:#465247;border-radius:24px}.preview-bars span{background:linear-gradient(0deg,#66895c,#b8e99d);border-radius:10px 10px 3px 3px}.preview-bars span:nth-child(even){background:linear-gradient(0deg,#7160a3,#b5a3f5)}
+.login-card input{border-radius:14px;transition:box-shadow .18s,border-color .18s}.login-card button{border-radius:14px;background:#263d30}.login-card button:hover{background:#354f3e}.login-card button:focus-visible{outline:2px solid #597a50;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.login-card input,.login-card button{transition:none}}

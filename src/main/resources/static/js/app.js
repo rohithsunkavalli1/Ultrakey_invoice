@@ -90,3 +90,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const heading=document.querySelector('.page-heading h1');if(heading?.textContent.startsWith('Welcome,')){for(const title of ['Invoices','Quotations']){const p=panels.find(x=>x.querySelector('h3')?.textContent.trim()===title);if(!p)continue;const counts={};p.querySelectorAll('tbody .billing-status').forEach(b=>{const k=b.dataset.status||b.textContent.trim();counts[k]=(counts[k]||0)+1;});const chart=el('section','panel visual-portal-chart');chart.append(el('h3','',title+' by status'));donut(chart,Object.entries(counts));p.before(chart);}}
   document.querySelectorAll('.metrics-grid').forEach(g=>{g.classList.add('visual-metrics');});
 });
+
+// 17B.3: progressive enhancements; no mutation of financial records.
+document.addEventListener('DOMContentLoaded',()=>{
+ const meter=(parent,ratio,label)=>{if(!Number.isFinite(ratio))return;const wrap=document.createElement('div');wrap.className='insight-meter';wrap.setAttribute('role','meter');wrap.setAttribute('aria-label',label);wrap.setAttribute('aria-valuemin','0');wrap.setAttribute('aria-valuemax','100');const pct=Math.max(0,Math.min(100,ratio*100));wrap.setAttribute('aria-valuenow',String(Math.round(pct)));const bar=document.createElement('span');bar.style.width=pct+'%';wrap.append(bar);parent.append(wrap);};
+ document.querySelectorAll('.insight-money,.portal-money').forEach(p=>{const cards=[...p.querySelectorAll('.metric-card')];const nums=cards.map(c=>Number(c.querySelector('h2')?.textContent.trim().split(' ').pop()));const paid=nums[cards.length===2?0:1],due=nums[cards.length===2?1:2];if(paid+due>0){const label=document.createElement('p');label.className='insight-note';label.textContent=`Collection progress · ${(paid/(paid+due)*100).toFixed(1)}% settled`;p.append(label);meter(p,paid/(paid+due),'Collection progress');}});
+ document.querySelectorAll('.insight-funnel .metric-card').forEach(c=>{const v=c.querySelector('h2')?.textContent.trim();if(v?.endsWith('%'))meter(c,Number(v.slice(0,-1))/100,'Quotation rate');});
+ document.querySelectorAll('.insight-ranking tbody').forEach(t=>{const rows=[...t.rows];const max=Math.max(0,...rows.map(r=>Number(r.cells[1].textContent)));if(max>0)rows.forEach(r=>meter(r.cells[1],Number(r.cells[1].textContent)/max,'Receipts relative to top client'));});
+});
+
+// 17B.4: admin-only pipeline, based on the existing filtered counts.
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.querySelector('.finance-workspace .insight-grid');if(!root)return;
+ const counts=[...root.querySelectorAll('.compact-metrics h2')].map(e=>Number(e.textContent.trim()));
+ const funnel=root.querySelector('.insight-funnel');
+ if(funnel&&counts.length===4&&counts.every(Number.isFinite)){const chart=document.createElement('div');chart.className='pipeline-chart';const max=counts[1];[['Quotations',counts[1]],['Accepted',counts[2]],['Converted',counts[3]]].forEach(([label,value])=>{const row=document.createElement('div');row.className='pipeline-row';const name=document.createElement('span');name.textContent=label;const track=document.createElement('div');track.className='pipeline-track';const fill=document.createElement('div');fill.className='pipeline-fill';fill.style.width=(max>0?Math.min(100,value/max*100):0)+'%';track.append(fill);const count=document.createElement('strong');count.textContent=value;row.append(name,track,count);chart.append(row);});funnel.insertBefore(chart,funnel.querySelector('.metrics-grid'));}
+ const format=(value)=>Number(value).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ root.querySelectorAll('.insight-money .metric-card h2').forEach(e=>{const v=e.textContent.trim();if(v&&Number.isFinite(Number(v)))e.textContent=format(v);});
+ root.querySelectorAll('.insight-ranking tbody td:nth-child(2)').forEach(e=>{const node=[...e.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(node&&Number.isFinite(Number(node.textContent.trim())))node.textContent=format(node.textContent.trim());});
+});

@@ -70,6 +70,8 @@ public class FinanceController {
     public record PaymentRow(InvoicePayment payment, BillingDocument doc) {
     }
 
+    public record ClientReceipt(Long id, String name, BigDecimal amount) {}
+
     public record MonthRow(String month, BigDecimal billed, BigDecimal received) {
     }
 
@@ -108,6 +110,24 @@ public class FinanceController {
             var a = trend.computeIfAbsent(r.doc().getCurrency()+" / "+YearMonth.from(r.payment().getPaymentDate()), k -> new BigDecimal[]{BigDecimal.ZERO,BigDecimal.ZERO});
             a[1] = a[1].add(r.payment().getAmount());
         }
+        var clientNames = new HashMap<Long, String>();
+        for (var c : clients.findAll()) clientNames.put(c.getId(), c.getBusinessName());
+        var receipts = new TreeMap<String, Map<Long, BigDecimal>>();
+        for (var r : rows) receipts.computeIfAbsent(r.doc().getCurrency(), k -> new HashMap<>())
+                .merge(r.doc().getClientId(), r.payment().getAmount(), BigDecimal::add);
+        var topClients = new TreeMap<String, List<ClientReceipt>>();
+        receipts.forEach((currency, totals) -> topClients.put(currency, totals.entrySet().stream()
+                .sorted(Map.Entry.<Long, BigDecimal>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .limit(5).map(e -> new ClientReceipt(e.getKey(), clientNames.getOrDefault(e.getKey(), "Client #" + e.getKey()), e.getValue())).toList()));
+        long accepted = quotes.stream().filter(d -> Set.of("ACCEPTED", "CONVERTED").contains(d.getStatus())).count();
+        long rejected = quotes.stream().filter(d -> "REJECTED".equals(d.getStatus())).count();
+        long converted = quotes.stream().filter(d -> "CONVERTED".equals(d.getStatus())).count();
+        m.addAttribute("acceptanceRate", accepted + rejected == 0 ? "N/A" : Math.round(100.0 * accepted / (accepted + rejected)) + "%");
+        m.addAttribute("conversionRate", accepted == 0 ? "N/A" : Math.round(100.0 * converted / accepted) + "%");
+        m.addAttribute("topClients", topClients);
+        var trendMax = new TreeMap<String, BigDecimal>();
+        trend.forEach((key, values) -> trendMax.merge(key.split(" / ")[0], values[0].max(values[1]).max(BigDecimal.ONE), BigDecimal::max));
+        m.addAttribute("trendMax", trendMax);
         m.addAttribute("trend", trend);
         m.addAttribute("methods", payments.findAll().stream().map(InvoicePayment::getMethod).filter(Objects::nonNull).distinct().sorted().toList());
         m.addAttribute("summaries", summaries);
@@ -118,7 +138,8 @@ public class FinanceController {
         m.addAttribute("convertedCount", quotes.stream().filter(d -> "CONVERTED".equals(d.getStatus())).count());
         m.addAttribute("statuses", inv.stream().collect(
                 Collectors.groupingBy(BillingDocument::getDisplayStatus, TreeMap::new, Collectors.counting())));
-        m.addAttribute("recent", inv.stream().limit(10).toList());
+        m.addAttribute("recent", inv);
+        m.addAttribute("recentQuotes", quotes);
         m.addAttribute("rows", rows);
         m.addAttribute("filterClients", clients.findAll());
         m.addAttribute("filters", f);
